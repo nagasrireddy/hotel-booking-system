@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayEase - Find Your Perfect Stay</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<script>
+  const user = localStorage.getItem("currentUser");
+
+  if (!user) {
+    window.location.href = "login.html";
+  }
+</script>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+  <a href="index.html" style="text-decoration: none;">
+    <h2>StayEase</h2>
+  </a>
+
+  <div class="nav-links">
+    <a href="index.html">Hotels</a>
+    <a href="my-bookings.html">My Bookings</a>
+    <a href="wishlist.html">Wishlist</a>
+
+    <!-- Theme Toggle -->
+    <button id="themeToggle" class="theme-toggle">
+  <i class="fas fa-moon"></i>
+</button>
+
+    <!-- Dynamic Login/User -->
+    <div id="navActions"></div>
+  </div>
+</header>
+
+<!-- ================= HERO + SEARCH ================= -->
+<section class="hero">
+  <div class="overlay">
+    <h1>Find Your Perfect Stay</h1>
+
+    <div class="search-bar">
+
+      <!-- Location -->
+      <div class="search-group">
+        <i class="fas fa-map-marker-alt"></i>
+        <div>
+          <label>Location</label>
+          <input id="location" type="text" placeholder="Where are you going?">
+        </div>
+      </div>
+
+      <!-- Check-in -->
+      <div class="search-group">
+        <i class="fas fa-calendar-alt"></i>
+        <div>
+          <label>Check-in</label>
+          <input id="checkin" type="date">
+        </div>
+      </div>
+
+      <!-- Check-out -->
+      <div class="search-group">
+        <i class="fas fa-calendar-alt"></i>
+        <div>
+          <label>Check-out</label>
+          <input id="checkout" type="date">
+        </div>
+      </div>
+
+      <!-- Guests -->
+      <div class="search-group">
+        <i class="fas fa-user"></i>
+        <div>
+          <label>Guests</label>
+          <input id="guests" type="number" min="1" value="1">
+        </div>
+      </div>
+
+      <!-- Search Button -->
+      <button id="searchBtn">
+        <i class="fas fa-search"></i> Search
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= FILTERS ================= -->
+<div class="filters">
+  <button class="active" onclick="filterCategory('all', this)">All</button>
+  <button onclick="filterCategory('budget', this)">Budget</button>
+  <button onclick="filterCategory('luxury', this)">Luxury</button>
+  <button onclick="filterCategory('couple', this)">Couple Friendly</button>
+</div>
+
+<!-- ================= SORT ================= -->
+<div class="controls-container">
+  <h2>Available Hotels</h2>
+
+  <select id="sortSelect" class="sort-dropdown" onchange="sortHotels()">
+    <option value="default">Sort By</option>
+    <option value="lowToHigh">Price: Low to High</option>
+    <option value="highToLow">Price: High to Low</option>
+  </select>
+</div>
+
+<!-- ================= HOTEL LIST ================= -->
+<section id="hotelList" class="hotels"></section>
+
+<!-- ================= TOAST ================= -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ================= SCRIPTS ================= -->
+
+<!-- IMPORTANT: data.js FIRST -->
+<script src="data.js"></script>
+
+<!-- Then main logic -->
+<script src="script.js"></script>
+
+</body>
+</html>

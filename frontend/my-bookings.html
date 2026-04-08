@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Bookings - StayEase</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <!-- Your global styles -->
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .bookings-container {
+      max-width: 1200px;
+      margin: 120px auto 40px;
+      padding: 0 20px;
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .booking-card {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 25px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 30px;
+      transition: 0.3s;
+    }
+
+    .booking-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .booking-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .booking-content {
+      padding: 25px;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .booking-content h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .section {
+      background: var(--bg);
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .section h4 {
+      margin-bottom: 8px;
+      color: var(--text-light);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+
+    .section p {
+      font-size: 0.95rem;
+      margin: 3px 0;
+    }
+
+    .price {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .cancel-btn {
+      margin-top: auto;
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .cancel-btn:hover {
+      opacity: 0.9;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--text-main);
+      margin-top: 50px;
+      font-size: 1.2rem;
+    }
+
+    @media(max-width: 800px) {
+      .booking-card {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+  <a href="index.html"><h2>StayEase</h2></a>
+  <div class="nav-links">
+    <a href="index.html">Hotels</a>
+    <a href="wishlist.html">Wishlist</a>
+    <button id="themeToggle" class="theme-toggle">
+      <i class="fas fa-moon"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ================= CONTENT ================= -->
+<div class="bookings-container">
+
+  <h1 class="page-title">My Bookings</h1>
+
+  <div id="bookingList"></div>
+
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="data.js"></script>
+<script src="script.js"></script>
+
+<script>
+function loadBookings() {
+  const bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+  const container = document.getElementById("bookingList");
+
+  if (bookings.length === 0) {
+    container.innerHTML = "<div class='empty'>No bookings yet ✈️</div>";
+    return;
+  }
+
+  container.innerHTML = bookings.map(b => `
+    <div class="booking-card">
+
+      <div class="booking-img">
+        <img src="${b.hotelImage}">
+      </div>
+
+      <div class="booking-content">
+        
+        <h2>${b.hotelName}</h2>
+<p><i class="fas fa-map-marker-alt"></i> ${b.location}</p>
+
+<p><strong>Booking ID:</strong> ${b.id}</p>
+<p><strong>Status:</strong> 
+  <span style="color:${b.status === 'Confirmed' ? 'green' : 'red'};">
+    ${b.status}
+  </span>
+</p>
+<p><strong>Payment:</strong> 
+  <span style="color:${b.paymentStatus === 'Paid' ? '#2ecc71' : '#e67e22'};">
+    ${b.paymentStatus || 'Pending'}
+  </span>
+</p>
+<p><strong>Booked On:</strong> ${b.bookingDate}</p>
+
+        <div class="section">
+          <h4>Customer</h4>
+          <p><strong>Name:</strong> ${b.customerName}</p>
+          <p><strong>Email:</strong> ${b.customerEmail}</p>
+        </div>
+
+        <div class="section">
+  <h4>Guest Details</h4>
+  ${
+    b.guestDetails
+      ? b.guestDetails.map(g => `
+        <div style="margin-bottom:10px;">
+          <p>👤 ${g.name} (Age: ${g.age})</p>
+          <p>ID: ${g.idType} (${g.idNumber})</p>
+          <p>Room: ${g.room}</p>
+        </div>
+      `).join("")
+      : `<p>👤 ${b.customerName}</p>`
+  }
+</div>
+
+<div class="section">
+  <h4>Booking Details</h4>
+  <p>Check-in: ${b.checkin}</p>
+  <p>Check-out: ${b.checkout}</p>
+  <p>Rooms: ${b.roomsBooked}</p>
+<p>Extra Beds: ${b.extraBeds}</p>
+</div>
+
+        <div class="price">₹${b.totalPrice}</div>
+
+        <button class="cancel-btn"
+  ${b.status === "Cancelled" ? "disabled style='opacity:0.5;'" : ""}
+  onclick="cancelBooking('${b.id}')">
+  Cancel
+</button>
+
+      </div>
+
+    </div>
+  `).join("");
+}
+
+function cancelBooking(id) {
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+  console.log("Before:", bookings);
+  bookings = bookings.map(b => {
+  if (String(b.id) === String(id)) {
+    b.status = "Cancelled";
+  }
+  return b;
+});
+
+  console.log("After:", bookings);
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+
+  alert("Booking cancelled!");
+
+  loadBookings(); // reload UI
+}
+
+// INIT
+window.addEventListener("DOMContentLoaded", () => {
+  loadBookings();
+
+  // ✅ Theme support
+  if (typeof loadTheme === "function") loadTheme();
+
+  const themeBtn = document.getElementById("themeToggle");
+  if (themeBtn && typeof toggleTheme === "function") {
+    themeBtn.addEventListener("click", toggleTheme);
+  }
+});
+
+</script>
+
+</body>
+</html>

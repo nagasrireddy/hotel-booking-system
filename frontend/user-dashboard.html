@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StayEase - Dashboard</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="dark-theme">
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+  <a href="index.html"><h2>StayEase</h2></a>
+  <div class="nav-links">
+    <a href="index.html">Hotels</a>
+    <a href="my-bookings.html">Trips</a>
+    <a href="wishlist.html">Wishlist</a>
+    <div id="navActions"></div>
+  </div>
+</header>
+
+<!-- ================= DASHBOARD ================= -->
+<div class="dashboard-container">
+
+  <div class="dashboard-header">
+    <h1 id="welcomeText">Welcome</h1>
+    <p>Your travel insights at a glance</p>
+  </div>
+
+  <!-- ================= STATS ================= -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <i class="fas fa-calendar-check"></i>
+      <h3 id="totalBookings">0</h3>
+      <p>Bookings</p>
+    </div>
+
+    <div class="stat-card">
+      <i class="fas fa-heart"></i>
+      <h3 id="wishlistCount">0</h3>
+      <p>Wishlist</p>
+    </div>
+
+    <div class="stat-card">
+      <i class="fas fa-star"></i>
+      <h3 id="reviewsCount">0</h3>
+      <p>Reviews</p>
+    </div>
+
+    <div class="stat-card">
+      <i class="fas fa-wallet"></i>
+      <h3 id="totalSpent">₹0</h3>
+      <p>Total Spent</p>
+    </div>
+
+  </div>
+
+  <!-- ================= RECENT BOOKINGS ================= -->
+  <div class="recent-activity">
+    <h2>Recent Bookings</h2>
+    <div id="bookingList"></div>
+  </div>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script src="script.js"></script>
+
+<script>
+// 🔐 CHECK LOGIN
+const token = localStorage.getItem("token");
+
+if (!token) {
+  alert("Please login first");
+  window.location.href = "login.html";
+}
+
+// 👤 GET USER
+const user = JSON.parse(localStorage.getItem("currentUser"));
+document.getElementById("welcomeText").innerText =
+  "Welcome, " + (user?.name || "User");
+
+// 🚀 LOAD BOOKINGS FROM BACKEND
+async function loadBookings() {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch("http://localhost:3000/api/bookings", {
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  const bookings = await res.json();
+
+  const container = document.getElementById("bookingList");
+
+  document.getElementById("totalBookings").innerText = bookings.length;
+
+  const total = bookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+  document.getElementById("totalSpent").innerText = "₹" + total;
+
+  if (!bookings.length) {
+    container.innerHTML = "<p>No bookings found</p>";
+    return;
+  }
+
+  container.innerHTML = bookings.map(b => `
+    <div>
+      <h4>${b.hotelName}</h4>
+      <p>${b.roomType}</p>
+      <p>₹${b.totalPrice}</p>
+    </div>
+  `).join("");
+} 
+  catch (err) {
+    console.log(err);
+    alert("Server error");
+  }
+}
+
+// ❌ CANCEL BOOKING (BACKEND)
+async function cancelBooking(id) {
+  try {
+    await fetch(`http://localhost:3000/api/bookings/${id}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    alert("Booking cancelled!");
+    loadBookings();
+
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+// 🚀 LOAD PAGE
+loadBookings();
+
+</script>
+
+</body>
+</html>

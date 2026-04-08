@@ -1,0 +1,678 @@
+/* --- StayEase Global Design System --- */
+:root {
+  /* Brand Palette */
+  --primary: #2563eb;       /* Modern Premium Blue */
+  --primary-dark: #1d4ed8;
+  --accent: #ff6b00;       /* Energetic Orange for CTA */
+  --success: #16a34a;      /* Positive Green for Ratings */
+  --danger: #ef4444;       /* Alert Red for Cancel */
+  
+  /* Foundation */
+  --bg: #f8fafc;           /* Light, clean background */
+  --text-main: #1e293b;    /* Dark, legible text */
+  --text-light: #64748b;   /* Muted gray text */
+  --white: #ffffff;
+  --border: #e2e8f0;
+  
+  /* UI Elements */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+  --shadow-hover: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+}
+
+/* --- RESET & BASE --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif; /* Consistent Typography */
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+/* Modern Button Base */
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+button:focus-visible {
+  outline: 3px solid #bfdbfe;
+  outline-offset: 2px;
+}
+
+/* Navigation Back Buttons */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.back-btn:hover {
+  color: var(--primary-dark);
+}
+
+/* --- NAVBAR --- */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 5%;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar h2 {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 1.6rem;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-main);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--primary);
+}
+
+.login-btn {
+  background: var(--primary);
+  color: var(--white);
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+}
+
+.login-btn:hover {
+  background: var(--primary-dark);
+}
+
+/* --- HERO SECTION --- */
+.hero {
+  height: 60vh;
+  min-height: 400px;
+
+  /* ✅ Stable working image */
+  background-image: url("https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1600");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  position: relative;
+  border-radius: 0 0 20px 20px;
+  overflow: hidden;
+}
+
+/* Soft gradient over image for text readability */
+.overlay {
+  height: 100%;
+  background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.6) 100%);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 2.8rem;
+  font-weight: 700;
+  margin-bottom: 30px;
+}
+
+/* --- SEARCH BAR --- */
+/* Structure: A card holding icon-based input groups */
+.search-bar {
+  background: var(--white);
+  padding: 15px;
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  width: 100%;
+  max-width: 800px;
+  box-shadow: var(--shadow-lg);
+  margin-top: 20px;
+  border: 1px solid var(--border);
+}
+
+.search-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-right: 1px solid var(--border);
+}
+
+.search-group:last-of-type {
+  border-right: none;
+}
+
+.search-group i {
+  color: var(--text-light);
+  font-size: 1.1rem;
+}
+
+.search-group label {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  font-weight: 500;
+  display: block;
+}
+
+.search-bar input {
+  padding: 4px 0;
+  border: none;
+  font-size: 0.95rem;
+  width: 100%;
+  color: var(--text-main);
+  background: transparent;
+}
+
+.search-bar input:focus {
+  outline: none;
+}
+
+.search-bar button {
+  background: var(--accent);
+  color: var(--white);
+  border: none;
+  padding: 12px 25px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  height: 100%;
+}
+
+.search-bar button:hover {
+  filter: brightness(1.1);
+}
+
+/* --- FILTERS --- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 30px 5%;
+  justify-content: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.filters button {
+  border: none;
+  padding: 9px 18px;
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--text-main);
+  box-shadow: var(--shadow-sm);
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.filters button:hover {
+  background: #eff6ff;
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.filters button.active {
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: var(--shadow-md);
+}
+
+/* --- HOTEL CARDS & GRID --- */
+.hotels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 25px;
+  padding: 30px 5%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hotel-card {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.hotel-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-hover);
+}
+
+.hotel-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.hotel-info {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+
+.hotel-info h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.location {
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.rating {
+  color: var(--success);
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-top: 5px;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: auto; /* Pushes price/button to bottom */
+  padding-top: 15px;
+}
+
+.price {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.price-suffix {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  font-weight: 400;
+}
+
+.book-btn {
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.book-btn:hover {
+  background: var(--primary-dark);
+}
+
+/* --- RESPONSIVE ADJUSTMENTS --- */
+@media (max-width: 800px) {
+  .navbar { padding: 15px 5%; }
+  .navbar h2 { font-size: 1.4rem; }
+  .nav-links { display: none; } /* In a real app, a burger menu goes here */
+  
+  .hero h1 { font-size: 2rem; }
+  
+  .search-bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  
+  .search-group { border-right: none; }
+  
+  .search-bar button { grid-column: 1 / -1; }
+}
+/* --- 🌙 DARK MODE VARIABLES --- */
+body.dark-theme {
+  --bg: #0f172a;           /* Deep dark blue background */
+  --text-main: #f8fafc;    /* Off-white text */
+  --text-light: #94a3b8;   /* Muted gray text */
+  --white: #1e293b;        /* Dark card backgrounds */
+  --border: #334155;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+  --shadow-hover: 0 20px 25px -5px rgba(0,0,0,0.5);
+}
+
+.theme-toggle {
+  background: transparent;
+  color: var(--text-main);
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--border);
+}
+
+/* --- 🔀 SORTING DROPDOWN --- */
+.controls-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5%;
+}
+
+.sort-dropdown {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text-main);
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+/* --- 🔔 TOAST NOTIFICATIONS --- */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 9999;
+}
+
+.toast {
+  background: var(--primary);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(120%); /* Hidden off-screen to the right */
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Bouncy slide in */
+}
+
+.toast.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+/* --- ❤️ WISHLIST STYLES --- */
+.wishlist-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(255, 255, 255, 0.8);
+  border: none;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--text-light);
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+}
+
+.wishlist-btn:hover {
+  transform: scale(1.1);
+  background: white;
+}
+
+.wishlist-btn.active {
+  color: #ef4444; /* Red for active heart */
+}
+
+/* Badge for the navbar link */
+.wishlist-count {
+  background: var(--accent);
+  color: white;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+/* --- 🔐 LOGIN MODAL --- */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8); display: none; justify-content: center; 
+  align-items: center; z-index: 3000; backdrop-filter: blur(5px);
+}
+
+.auth-card {
+  background: var(--white); padding: 40px; border-radius: var(--radius-md);
+  width: 100%; max-width: 400px; text-align: center; box-shadow: var(--shadow-lg);
+}
+
+.auth-card h2 { margin-bottom: 10px; color: var(--primary); }
+.auth-card p { color: var(--text-light); margin-bottom: 25px; font-size: 0.9rem; }
+
+.user-badge {
+  display: flex; align-items: center; gap: 10px; font-weight: 600;
+  color: var(--text-main); cursor: pointer;
+}
+
+.logout-btn {
+  color: var(--danger); font-size: 0.8rem; text-decoration: underline;
+  background: none; border: none; cursor: pointer; margin-left: 5px;
+}
+/* --- 🔑 PASSWORD STRENGTH METER --- */
+.strength-container {
+  height: 4px;
+  width: 100%;
+  background: var(--border);
+  margin-top: -15px;
+  margin-bottom: 20px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.strength-bar {
+  height: 100%;
+  width: 0%;
+  transition: all 0.3s ease;
+}
+
+.strength-weak { width: 33%; background: #ef4444; }   /* Red */
+.strength-medium { width: 66%; background: #f59e0b; } /* Orange */
+.strength-strong { width: 100%; background: #10b981; } /* Green */
+/* --- 🪄 MAGIC EFFECTS --- */
+@keyframes slickSlideIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes slowPan {
+  from { background-position: center bottom; }
+  to { background-position: center top; }
+}
+
+.login-body {
+  margin: 0; padding: 0;
+  height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* Clear existing modal overlays from index.html if you used them */
+.modal-overlay { display: none !important; }
+
+/* The Main Container */
+.login-container {
+  display: flex;
+  width: 1000px;
+  max-width: 95%;
+  height: 650px;
+  background: var(--white);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  animation: slickSlideIn 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+}
+
+/* --- ⬅️ LEFT SIDE: Travel Visual --- */
+.visual-panel {
+  flex: 1.2;
+  background: linear-gradient(135deg, rgba(0,0,0,0.2), rgba(0,0,0,0.6)),
+              url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=80');
+  background-size: cover;
+  background-position: center;
+  padding: 50px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.visual-panel h2 { font-size: 2.2rem; margin-bottom: 10px; font-weight: 700; line-height: 1.2;}
+.visual-panel p { font-size: 1rem; opacity: 0.9; max-width: 320px; line-height: 1.6;}
+
+/* --- ➡️ RIGHT SIDE: Modern Form --- */
+.form-panel {
+  flex: 1;
+  padding: 60px 50px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+
+.form-panel h1 { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin-bottom: 5px; }
+.form-panel .subtitle { color: var(--text-light); font-size: 0.9rem; margin-bottom: 30px;}
+
+/* Social Buttons */
+.social-group { display: flex; gap: 15px; margin-bottom: 25px;}
+.social-btn {
+  flex: 1; padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent; color: var(--text-main);
+  font-family: inherit; font-size: 0.9rem; font-weight: 500;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background 0.2s, transform 0.1s;
+}
+.social-btn:hover { background: var(--bg); }
+.social-btn:active { transform: scale(0.98); }
+
+.divider {
+  text-align: center; border-bottom: 1px solid var(--border); line-height: 0.1em;
+  margin: 15px 0 25px; color: var(--text-light); font-size: 0.8rem;
+}
+.divider span { background: var(--white); padding: 0 15px; }
+
+/* Modern Input Styling */
+.input-wrap { margin-bottom: 18px; position: relative;}
+.input-wrap label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 6px; display: block;}
+.input-wrap input {
+  width: 100%;
+  padding: 13px 15px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit; font-size: 0.95rem; color: var(--text-main);
+  box-sizing: border-box; transition: all 0.3s;
+}
+.input-wrap input:focus {
+  border-color: var(--primary); outline: none;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+/* Strength Meter */
+.strength-display { height: 4px; border-radius: 10px; background: var(--border); margin: -10px 0 20px; position: relative; overflow: hidden; }
+.strength-fill { height: 100%; width: 0%; transition: width 0.3s, background 0.3s; border-radius: inherit; }
+
+/* Main Button */
+button.btn-pay {
+  width: 100%; padding: 14px; margin-top: 10px;
+  background: var(--accent); color: white; border: none;
+  border-radius: 12px; font-family: inherit; font-size: 1.1rem; font-weight: 700;
+  cursor: pointer; transition: brightness 0.2s;
+}
+button.btn-pay:hover { filter: brightness(1.1); }
+
+/* Mobile Support (Hides visual side) */
+@media (max-width: 850px) {
+  .visual-panel { display: none; }
+  .login-container { width: 450px; height: auto; }
+  .form-panel { padding: 40px 30px; }
+}
+.input-error {
+  border-color: #e74c3c !important;
+}
+
+.error-text {
+  color: #e74c3c;
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+.btn-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.auto-room-box {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f4f6fb;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #333;
+}

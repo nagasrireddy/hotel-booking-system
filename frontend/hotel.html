@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StayEase - Hotel Details & Reviews</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+    .hotel-top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; background: var(--white); padding: 30px; border-radius: 12px; box-shadow: var(--shadow-md); }
+    #map { height: 250px; width: 100%; border-radius: 12px; margin-top: 15px; border: 1px solid var(--border); }
+    #mainImg { width: 100%; height: 380px; object-fit: cover; border-radius: 8px; }
+    
+    /* Review Styles */
+    .review-card { background: var(--white); padding: 20px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--border); }
+    .star-rating i { color: #f59e0b; cursor: pointer; font-size: 1.2rem; margin-right: 5px; }
+    textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text-main); margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<header class="navbar"><a href="index.html" style="text-decoration: none;"><h2>StayEase</h2></a></header>
+
+<main class="container">
+  <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Search</a>
+  
+  <section class="hotel-top">
+    <div class="hotel-images">
+      <img id="mainImg" alt="Hotel">
+      <div class="thumbs" style="display:flex; gap:10px; margin-top:10px;">
+        <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=100" style="width:80px; height:80px; object-fit:cover; border-radius:6px; cursor:pointer;" onclick="document.getElementById('mainImg').src=this.src">
+        <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=100" style="width:80px; height:80px; object-fit:cover; border-radius:6px; cursor:pointer;" onclick="document.getElementById('mainImg').src=this.src">
+      </div>
+    </div>
+
+    <div class="hotel-details">
+      <h1 id="hotelName">Loading...</h1>
+      <p id="hotelLocation"></p>
+      <div id="map"></div>
+    </div>
+  </section>
+
+  <section class="rooms-section" style="margin-top:40px;">
+    <h2>Available Rooms</h2>
+    <div id="rooms"></div>
+  </section>
+
+  <section class="reviews-section" style="margin-top:50px;">
+    <h2>Guest Reviews</h2>
+    <div class="review-card">
+      <h4>Write a Review</h4>
+      <div class="star-rating" id="starInput">
+        <i class="far fa-star" onclick="setRating(1)"></i><i class="far fa-star" onclick="setRating(2)"></i><i class="far fa-star" onclick="setRating(3)"></i><i class="far fa-star" onclick="setRating(4)"></i><i class="far fa-star" onclick="setRating(5)"></i>
+      </div>
+      <textarea id="reviewText" rows="3" placeholder="How was your stay?"></textarea>
+      <button class="book-btn" onclick="submitReview()" style="margin-top:10px; width:auto; padding:10px 30px;">Post Review</button>
+    </div>
+    <div id="reviewsList"></div>
+  </section>
+</main>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="data.js"></script>
+<script>
+  let currentRating = 0;
+  const hotelId = localStorage.getItem("selectedHotel");
+  if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-theme');
+
+  // Load Data, Map, and Reviews
+  document.addEventListener('DOMContentLoaded', () => {
+    const hotel = hotels.find(h => h.id == hotelId);
+    if (!hotel) return;
+
+    document.getElementById("hotelName").innerText = hotel.name;
+    document.getElementById("hotelLocation").innerText = hotel.location;
+    document.getElementById("mainImg").src = hotel.image;
+
+    // Initialize Map
+    // ✅ SAFE MAP CODE (no crash)
+if (hotel.lat && hotel.lng) {
+  const map = L.map('map').setView([hotel.lat, hotel.lng], 14);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+  L.marker([hotel.lat, hotel.lng])
+    .addTo(map)
+    .bindPopup(hotel.name)
+    .openPopup();
+} else {
+  document.getElementById("map").style.display = "none";
+}
+
+    loadRooms(hotel);
+    loadReviews();
+  });
+
+  function setRating(n) {
+    currentRating = n;
+    const stars = document.querySelectorAll('#starInput i');
+    stars.forEach((s, i) => s.classList.replace(i < n ? 'far' : 'fas', i < n ? 'fas' : 'far'));
+  }
+
+  function submitReview() {
+    const text = document.getElementById("reviewText").value;
+    if (currentRating === 0 || !text.trim()) return alert("Please add rating and text");
+
+    const reviews = JSON.parse(localStorage.getItem("reviews")) || [];
+    reviews.push({ hotelId, rating: currentRating, text, date: new Date().toLocaleDateString() });
+    localStorage.setItem("reviews", JSON.stringify(reviews));
+    
+    document.getElementById("reviewText").value = "";
+    setRating(0);
+    loadReviews();
+  }
+
+  function loadReviews() {
+    const allReviews = JSON.parse(localStorage.getItem("reviews")) || [];
+    const filtered = allReviews.filter(r => r.hotelId == hotelId).reverse();
+    document.getElementById("reviewsList").innerHTML = filtered.map(r => `
+      <div class="review-card">
+        <div class="star-rating">${'<i class="fas fa-star"></i>'.repeat(r.rating)}</div>
+        <p>${r.text}</p>
+        <small>${r.date}</small>
+      </div>`).join('') || "<p>No reviews yet.</p>";
+  }
+
+  function loadRooms(hotel) {
+    const bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+    document.getElementById("rooms").innerHTML = hotel.rooms.map(room => {
+      const bookedCount = bookings.filter(b => b.hotelName === hotel.name && b.room === room.type).length;
+      const left = room.totalRooms - bookedCount;
+      const soldOut = left <= 0;
+      return `
+        <div class="room-card hotel-card ${soldOut ? 'sold-out-card' : ''}">
+          <div class="hotel-info">
+            <h3>${room.type} (Fits ${room.capacity})</h3>
+            <p class="room-price">₹${room.price}<span>/night</span></p>
+            <p class="${soldOut ? 'text-danger' : 'text-success'}">${soldOut ? 'Sold Out' : left + ' rooms left'}</p>
+            <button class="book-btn" ${soldOut ? 'disabled' : ''} onclick="selectRoom('${room.type}', ${room.price})">Select</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function selectRoom(t, p) {
+  localStorage.setItem("roomType", t);
+  localStorage.setItem("roomPrice", p);
+
+  // ✅ FIXED LINE
+  localStorage.setItem("selectedHotelId", hotelId);
+
+  window.location.href = "booking.html";
+}
+</script>
+</body>
+</html>

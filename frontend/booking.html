@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayEase - Complete Booking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  
+  <style>
+    .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; }
+    .back-btn { grid-column: 1 / -1; } 
+    
+    .card { background: var(--white); padding: 30px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); height: fit-content;}
+    .card h1 { margin-bottom: 25px; font-size: 1.8rem; font-weight: 700;}
+    .card h2 { margin-bottom: 20px; font-size: 1.3rem; font-weight: 600;}
+    
+    .input-group { display: flex; flex-direction: column; margin-bottom: 18px; gap: 6px; }
+    .input-group label { font-size: 0.9rem; font-weight: 500; color: var(--text-main); }
+    .input-group input { padding: 11px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: transparent; color: var(--text-main);}
+    .input-group input:focus { outline: none; border-color: var(--primary); }
+    
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    
+    button.btn-primary {
+      width: 100%; background: var(--accent); color: #fff; border: none; padding: 13px; border-radius: 6px; font-weight: bold; font-size: 1.1rem; margin-top: 15px; transition: brightness 0.2s; cursor: pointer;
+    }
+    button.btn-primary:hover { filter: brightness(1.1); }
+
+    /* Promo Code Section */
+    .promo-box { display: flex; gap: 10px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .promo-box input { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 6px; text-transform: uppercase; background: transparent; color: var(--text-main);}
+    .promo-box button { background: var(--primary); color: white; border: none; padding: 0 20px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    
+    .summary-item { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--text-light); font-size: 0.95rem; }
+    .summary-item .value { font-weight: 600; color: var(--text-main); }
+    .summary-item.discount { color: var(--success); display: none; }
+    .summary-item.discount .value { color: var(--success); }
+    .summary-item.total { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 5px; font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+    
+    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header class="navbar"><a href="index.html" style="text-decoration: none;"><h2>StayEase</h2></a></header>
+
+<div class="container" id="mainContainer">
+  <a href="hotel.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Hotel</a>
+  
+  <div class="card booking-card">
+    <h1>Complete Your Booking</h1>
+    <form id="bookingForm" onsubmit="confirmBooking(event)">
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="John Doe">
+<span class="error-text" id="nameError"></span>
+      </div>
+      <div class="input-group">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="john@example.com">
+<span class="error-text" id="emailError"></span>
+        <div class="input-group">
+  <label>Number of Guests</label>
+  <input type="number" id="guests" value="" min="1" onchange="generateGuestFields()">
+</div>
+<div id="autoRoomInfo" class="auto-room-box"></div>
+
+<div id="guestContainer"></div>
+      </div>
+      <div class="input-group">
+  <label>
+    <input type="checkbox" id="extraBedCheck">
+    Add Extra Bed (₹500/night)
+  </label>
+</div>
+      <div class="row">
+        
+        <div class="input-group">
+          <label>Check-in</label>
+          <input type="date" id="checkin" required>
+        </div>
+        
+        <div class="input-group">
+          <label>Check-out</label>
+          <input type="date" id="checkout" required>
+        </div>
+      </div>
+      
+      <button type="submit" id="submitBtn" class="btn-primary ">
+  Confirm & Pay
+</button>
+    </form>
+  </div>
+
+  <div class="card summary-card" style="position: sticky; top: 100px;">
+    <h2>Booking Summary</h2>
+    
+    <div class="promo-box">
+      <input type="text" id="promoCode" placeholder="Promo Code (Try STAY10)">
+      <button type="button" onclick="applyPromo()">Apply</button>
+    </div>
+
+    <div class="summary-item"><span>Room Type</span><span class="value" id="displayRoom">Loading...</span></div>
+    <div class="summary-item"><span style="cursor:pointer;" onclick="toggleBreakdown()">
+  ₹<span id="displayPrice">0</span> x 
+  <span id="displayNights">0</span> nights 
+  <span id="arrowIcon">▼</span>
+</span><span class="value" id="displayBaseTotal">₹0</span></div>
+<div id="priceBreakdown" style="display:none; margin:6px 0 10px 0;"></div>
+    <div class="summary-item"><span>Cleaning Fee</span><span class="value" id="displayCleaning">₹0</span></div>
+    <div class="summary-item">
+  <span>Extra Bed Charges</span>
+  <span class="value" id="displayExtraBed">₹0</span>
+</div>
+    <div class="summary-item"><span>Taxes & GST (18%)</span><span class="value" id="displayTax">₹0</span></div>
+    <div class="summary-item discount" id="discountRow"><span>Promo Discount (10%)</span><span class="value" id="displayDiscount">-₹0</span></div>
+    
+    <div class="summary-item total"><span>Total Amount</span><span id="displayTotal">₹0</span></div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

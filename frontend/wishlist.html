@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StayEase - My Wishlist</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="navbar">
+  <a href="index.html" style="text-decoration: none;"><h2>StayEase</h2></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="my-bookings.html">My Bookings</a>
+  </div>
+</header>
+
+<div class="container" style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+  <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Exploration</a>
+  <h1 style="margin-bottom: 10px;">Your Favorites</h1>
+  <p style="color: var(--text-light); margin-bottom: 30px;">Properties you've saved for later.</p>
+  
+  <section class="hotels" id="wishlistContainer"></section>
+</div>
+
+<script src="data.js"></script>
+<script>
+  // Apply theme
+  if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-theme');
+
+  function loadWishlist() {
+    const wishlistIds = JSON.parse(localStorage.getItem("wishlist")) || [];
+    const container = document.getElementById("wishlistContainer");
+    
+    // Filter the main hotels array to find the ones in our wishlist
+    const favoriteHotels = hotels.filter(h => wishlistIds.includes(h.id));
+
+    if (favoriteHotels.length === 0) {
+      container.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 50px;">
+        <h3>Your wishlist is empty.</h3>
+        <a href="index.html" style="color: var(--primary); font-weight:600;">Start exploring hotels</a>
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = favoriteHotels.map(hotel => `
+      <div class="hotel-card">
+        <button class="wishlist-btn active" onclick="toggleWishlist(${hotel.id})">
+          <i class="fas fa-heart"></i>
+        </button>
+        <img src="${hotel.image}" alt="${hotel.name}">
+        <div class="hotel-info">
+          <h3>${hotel.name}</h3>
+          <p class="location"><i class="fas fa-map-marker-alt"></i> ${hotel.location}</p>
+          <div class="price-row">
+            <p class="price">₹${hotel.price} <span class="price-suffix">/ night</span></p>
+            <button class="book-btn" onclick="window.location.href='hotel.html'; localStorage.setItem('selectedHotel', ${hotel.id})">
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleWishlist(id) {
+    let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+    wishlist = wishlist.filter(item => item !== id); // Remove it
+    localStorage.setItem("wishlist", JSON.stringify(wishlist));
+    loadWishlist(); // Refresh the list
+  }
+
+  window.addEventListener('DOMContentLoaded', loadWishlist);
+</script>
+</body>
+</html>

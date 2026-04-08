@@ -1,0 +1,34 @@
+app.post("/api/bookings", (req, res) => {
+  try {
+    const { hotelId, roomType, checkin, checkout, guests, totalPrice } = req.body;
+
+    // ✅ validation
+    if (!hotelId || !roomType || !checkin || !checkout || !guests || !totalPrice) {
+      return res.status(400).json({ error: "Missing fields" });
+    }
+
+    const bookings = JSON.parse(fs.readFileSync("./database/bookings.json"));
+
+    const newBooking = {
+      id: Date.now().toString(),
+      hotelId,
+      hotelName: "Hotel", // simple for now
+      roomType,
+      checkin,
+      checkout,
+      guests,
+      totalPrice,
+      status: "Confirmed"
+    };
+
+    bookings.push(newBooking);
+
+    fs.writeFileSync("./database/bookings.json", JSON.stringify(bookings, null, 2));
+
+    res.json(newBooking);
+
+  } catch (err) {
+    console.log(err); // 🔥 IMPORTANT
+    res.status(500).json({ error: "Server error" });
+  }
+});

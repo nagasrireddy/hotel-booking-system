@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StayEase - Login</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <!-- Your existing styles -->
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .toggle {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .toggle button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #eee;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .toggle .active {
+      background: var(--primary);
+      color: white;
+    }
+  </style>
+</head>
+
+<body class="login-body">
+
+<div class="login-container">
+
+  <!-- LEFT SIDE -->
+  <div class="visual-panel">
+    <h2>Discover Amazing Stays</h2>
+    <p>Login to manage your bookings, wishlist, and travel plans.</p>
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div class="form-panel">
+
+    <h1 id="formTitle">Login</h1>
+    <p class="subtitle">Welcome back! Please enter your details.</p>
+
+    <!-- 🔥 USER / ADMIN TOGGLE -->
+    <div class="toggle">
+      <button type="button" id="userTab" class="active" onclick="switchRole('user')">User</button>
+      <button type="button" id="adminTab" onclick="switchRole('admin')">Admin</button>
+    </div>
+
+    <form id="authForm">
+
+      <!-- NAME -->
+      <div class="input-wrap" id="nameWrap" style="display:none;">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Enter your name">
+      </div>
+
+      <!-- EMAIL -->
+      <div class="input-wrap">
+        <label>Email / Username</label>
+        <input type="text" id="email" placeholder="Enter email or admin" required>
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="input-wrap">
+        <label>Password</label>
+        <div style="position:relative;">
+          <input type="password" id="password" placeholder="Enter password" required>
+          <i id="togglePassword" class="fas fa-eye" style="
+            position:absolute;
+            right:15px;
+            top:50%;
+            transform:translateY(-50%);
+            cursor:pointer;
+          "></i>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-pay" id="submitBtn">
+        <span id="btnText">Login</span>
+      </button>
+
+    </form>
+
+    <!-- SWITCH -->
+    <p style="margin-top:20px; font-size:0.9rem;">
+      <span id="switchText">Don't have an account?</span>
+      <a href="#" id="switchLink" onclick="toggleMode()" style="color:var(--primary); font-weight:600;">
+        Create Account
+      </a>
+    </p>
+
+  </div>
+
+</div>
+
+<script>
+  // Auto redirect if logged in
+  const user = localStorage.getItem("currentUser");
+  if (user) {
+    window.location.href = "index.html";
+  }
+</script>
+
+<script>
+let isLoginMode = true;
+let role = "user";
+
+// 🔁 SWITCH LOGIN / REGISTER
+function toggleMode() {
+  if (role === "admin") return; // 🚫 disable register for admin
+
+  isLoginMode = !isLoginMode;
+
+  document.getElementById("formTitle").innerText = isLoginMode ? "Login" : "Create Account";
+  document.getElementById("btnText").innerText = isLoginMode ? "Login" : "Register";
+
+  document.getElementById("nameWrap").style.display = isLoginMode ? "none" : "block";
+
+  document.getElementById("switchText").innerText = isLoginMode
+    ? "Don't have an account?"
+    : "Already have an account?";
+
+  document.getElementById("switchLink").innerText = isLoginMode
+    ? "Create Account"
+    : "Login";
+}
+
+// 🔐 SWITCH ROLE
+function switchRole(type) {
+  role = type;
+
+  document.getElementById("userTab").classList.remove("active");
+  document.getElementById("adminTab").classList.remove("active");
+
+  if (type === "user") {
+    document.getElementById("userTab").classList.add("active");
+
+    document.getElementById("switchLink").style.display = "inline";
+    document.getElementById("switchText").style.display = "inline";
+
+  } else {
+    document.getElementById("adminTab").classList.add("active");
+
+    // 🚫 hide register for admin
+    document.getElementById("nameWrap").style.display = "none";
+    document.getElementById("switchLink").style.display = "none";
+    document.getElementById("switchText").style.display = "none";
+
+    document.getElementById("formTitle").innerText = "Admin Login";
+    document.getElementById("btnText").innerText = "Login";
+  }
+}
+
+// 👁 PASSWORD TOGGLE
+const togglePassword = document.getElementById("togglePassword");
+const password = document.getElementById("password");
+
+togglePassword.addEventListener("click", () => {
+  const type = password.type === "password" ? "text" : "password";
+  password.type = type;
+  togglePassword.classList.toggle("fa-eye-slash");
+});
+
+// 🚀 LOGIN HANDLER
+document.getElementById("authForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    const res = await fetch("http://localhost:3000/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || "Login failed");
+      return;
+    }
+
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("currentUser", JSON.stringify(data.user));
+
+    alert("Login successful 🎉");
+
+    window.location.href = "index.html";
+
+  } catch (err) {
+    console.log(err);
+    alert("Server error");
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard - StayEase</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  tr:hover {
+  background: #f9f9f9;
+}
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #f4f6f9;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  color: #ff6b00;
+}
+
+.logout {
+  background: #ff6b00;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Stats */
+.stats {
+  display: flex;
+  gap: 20px;
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+
+.card {
+  flex: 1;
+  min-width: 200px;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.card h2 {
+  color: #ff6b00;
+}
+
+/* Search */
+#searchInput {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-bottom: 15px;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+th, td {
+  padding: 12px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+
+th {
+  background: #ff6b00;
+  color: white;
+}
+
+button {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #e74c3c;
+}
+
+.pay-btn {
+  background: #3498db;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>Admin Dashboard</h1>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="card">
+      <p>Total Bookings</p>
+      <h2 id="totalBookings">0</h2>
+    </div>
+
+    <div class="card">
+      <p>Total Revenue</p>
+      <h2 id="totalRevenue">₹0</h2>
+    </div>
+
+    <div class="card">
+      <p>Cancelled</p>
+      <h2 id="cancelledCount">0</h2>
+    </div>
+  </div>
+  <div class="card">
+  <p>Active Bookings</p>
+  <h2 id="activeCount">0</h2>
+</div>
+
+  <!-- Search -->
+  <input type="text" id="searchInput" placeholder="Search by user or hotel...">
+  <div style="margin-bottom:15px; display:flex; gap:10px; flex-wrap:wrap;">
+  <button onclick="filterBookings('all')">All</button>
+  <button onclick="filterBookings('Confirmed')">Confirmed</button>
+  <button onclick="filterBookings('Cancelled')">Cancelled</button>
+  <button onclick="filterBookings('Paid')">Paid</button>
+  <button onclick="filterBookings('Pending')">Pending</button>
+</div>
+
+  <!-- Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Hotel</th>
+        <th>User</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th>Payment</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody id="bookingTable"></tbody>
+  </table>
+
+</div>
+
+<script>
+
+/* 🔒 PROTECT ADMIN */
+if (localStorage.getItem("isAdmin") !== "true") {
+  window.location.href = "admin-login.html";
+}
+
+/* LOAD DATA */
+function loadAdmin(bookingsData = null) {
+  const bookings = bookingsData || JSON.parse(localStorage.getItem("bookings")) || [];
+
+  document.getElementById("totalBookings").innerText = bookings.length;
+
+  const total = bookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+  document.getElementById("totalRevenue").innerText = "₹" + total;
+  const active = bookings.filter(b => b.status === "Confirmed").length;
+document.getElementById("activeCount").innerText = active;
+
+  const cancelled = bookings.filter(b => b.status === "Cancelled").length;
+  document.getElementById("cancelledCount").innerText = cancelled;
+
+  const table = document.getElementById("bookingTable");
+
+  table.innerHTML = bookings.map(b => `
+    <tr>
+      <td>${b.id}</td>
+      <td>${b.hotelName}</td>
+      <td>${b.customerName}</td>
+      <td>₹${b.totalPrice}</td>
+
+      <td>
+        <span style="
+          padding:5px 10px;
+          border-radius:20px;
+          background:${b.status === 'Confirmed' ? '#e8f8f5' : '#fdecea'};
+          color:${b.status === 'Confirmed' ? '#27ae60' : '#e74c3c'};
+        ">
+          ${b.status}
+        </span>
+      </td>
+
+      <td>
+        <span style="
+          padding:5px 10px;
+          border-radius:20px;
+          background:${b.paymentStatus === 'Paid' ? '#e8f8f5' : '#fff4e5'};
+          color:${b.paymentStatus === 'Paid' ? '#27ae60' : '#e67e22'};
+        ">
+          ${b.paymentStatus || "Pending"}
+        </span>
+      </td>
+
+      <td>
+        <<button class="cancel-btn"
+  ${b.status === "Cancelled" ? "disabled style='opacity:0.5;'" : ""}
+  onclick="cancelBooking('${b.id}')">
+  Cancel
+</button>
+        <button class="pay-btn" onclick="togglePayment('${b.id}')">
+  ${b.paymentStatus === "Paid" ? "Mark Pending" : "Mark Paid"}
+</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+/* CANCEL BOOKING */
+function cancelBooking(id) {
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+  bookings = bookings.map(b => {
+    if (b.id === id) b.status = "Cancelled";
+    return b;
+  });
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+  loadAdmin();
+}
+
+/* TOGGLE PAYMENT */
+function togglePayment(id) {
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+  bookings = bookings.map(b => {
+    if (b.id === id) {
+      b.paymentStatus = b.paymentStatus === "Paid" ? "Pending" : "Paid";
+    }
+    return b;
+  });
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+  loadAdmin();
+}
+
+/* SEARCH */
+document.getElementById("searchInput").addEventListener("input", function() {
+  const value = this.value.toLowerCase();
+
+  const bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+  const filtered = bookings.filter(b =>
+    b.customerName.toLowerCase().includes(value) ||
+    b.hotelName.toLowerCase().includes(value)
+  );
+
+  loadAdmin(filtered);
+});
+
+/* LOGOUT */
+function logout() {
+  localStorage.removeItem("isAdmin");
+  window.location.href = "admin-login.html";
+}
+
+/* INIT */
+loadAdmin();
+
+</script>
+
+</body>
+</html>
